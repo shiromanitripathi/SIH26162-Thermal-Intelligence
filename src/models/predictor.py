@@ -17,9 +17,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from src.features.feature_config import PROJECT_ROOT
-
-
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = PROJECT_ROOT / "models"
 MODEL_ARTIFACT_PATH = Path(
     os.getenv(
