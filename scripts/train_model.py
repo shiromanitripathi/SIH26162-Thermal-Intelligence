@@ -8,7 +8,7 @@ blocks (so nearby grid cells do not leak between train and test), trains a
   - models/final_model_metadata.json
 
 Run from project root:
-    python -m scripts.train_final
+    python -m scripts.train_model
 """
 
 from __future__ import annotations

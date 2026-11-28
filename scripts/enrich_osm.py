@@ -36,7 +36,7 @@ def latest_live_file() -> Path:
     if not files:
         raise FileNotFoundError(
             "Live FIRMS spatial dataset not found. "
-            "Run scripts/ingest_live_firms.py first."
+            "Run scripts/fetch_live_data.py first."
         )
 
     return files[-1]

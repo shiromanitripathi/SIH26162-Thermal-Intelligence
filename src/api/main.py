@@ -19,7 +19,7 @@ from typing import Any
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.database import (
+from src.api.queries import (
     get_hotspot,
     get_hotspot_stats,
     get_hotspots,
