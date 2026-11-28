@@ -181,14 +181,16 @@ def fetch_live_osm_context(latitude: float, longitude: float, radius_m: int = 20
         f");out center;"
     )
     endpoints = [
-        os.getenv("OVERPASS_API_URL", "https://overpass-api.de/api/interpreter"),
         "https://overpass.kumi.systems/api/interpreter",
+        "https://overpass.private.coffee/api/interpreter",
+        os.getenv("OVERPASS_API_URL", "https://overpass-api.de/api/interpreter"),
     ]
+    headers = {"User-Agent": "SIH26162-Thermal-Intelligence/1.0"}
 
     data = None
     for url in endpoints:
         try:
-            resp = requests.post(url, data={"data": query}, timeout=10)
+            resp = requests.post(url, data={"data": query}, headers=headers, timeout=10)
             if resp.ok:
                 data = resp.json()
                 break
