@@ -16,6 +16,8 @@ body,
 
 body {
   font-family: "Inter", sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
   background: #05070d;
   color: #f4f7fb;
   overflow-x: hidden;

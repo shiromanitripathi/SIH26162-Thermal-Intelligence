@@ -8,8 +8,6 @@ import Overview from "./pages/Overview";
 import ThermalMapPage from "./pages/ThermalMapPage";
 import Events from "./pages/Events";
 import Analysis from "./pages/Analysis";
-import DistrictIntelligence from "./pages/DistrictIntelligence";
-import Reports from "./pages/Reports";
 
 import "./App.css";
 
@@ -18,23 +16,15 @@ function App() {
 
   React.useEffect(() => {
     if (!location.hash) {
-      window.scrollTo({
-        top: 0,
-        behavior: "smooth",
-      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
 
     const id = location.hash.substring(1);
-
     const timer = setTimeout(() => {
       const element = document.getElementById(id);
-
       if (element) {
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
+        element.scrollIntoView({ behavior: "smooth", block: "start" });
       }
     }, 100);
 
@@ -44,7 +34,6 @@ function App() {
   return (
     <div className="app">
       <SpaceBackground />
-
       <Navbar />
 
       <main className="main-content">
@@ -53,8 +42,6 @@ function App() {
           <Route path="/map" element={<ThermalMapPage />} />
           <Route path="/events" element={<Events />} />
           <Route path="/analysis" element={<Analysis />} />
-          <Route path="/intelligence" element={<DistrictIntelligence />} />
-          <Route path="/reports" element={<Reports />} />
         </Routes>
       </main>
     </div>
