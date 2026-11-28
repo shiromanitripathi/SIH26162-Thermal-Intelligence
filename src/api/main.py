@@ -171,26 +171,26 @@ def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 def fetch_live_osm_context(latitude: float, longitude: float, radius_m: int = 2000) -> dict[str, Any] | None:
     """Query OpenStreetMap Overpass API on-demand for industrial/power features within radius_m."""
+    delta = radius_m / 111000.0
+    s, w, n, e = latitude - delta, longitude - delta, latitude + delta, longitude + delta
     query = (
-        f"[out:json][timeout:8];("
-        f'nwr["landuse"="industrial"](around:{radius_m},{latitude},{longitude});'
-        f'nwr["industrial"](around:{radius_m},{latitude},{longitude});'
-        f'nwr["power"](around:{radius_m},{latitude},{longitude});'
-        f'nwr["man_made"](around:{radius_m},{latitude},{longitude});'
-        f'nwr["building"~"^(industrial|warehouse)$"](around:{radius_m},{latitude},{longitude});'
-        f");out center;"
+        f"[out:json][timeout:4];("
+        f'nwr["landuse"="industrial"]({s},{w},{n},{e});'
+        f'nwr["industrial"]({s},{w},{n},{e});'
+        f'nwr["power"]({s},{w},{n},{e});'
+        f'nwr["man_made"]({s},{w},{n},{e});'
+        f");out center qt;"
     )
     endpoints = [
         "https://overpass.kumi.systems/api/interpreter",
         "https://overpass.private.coffee/api/interpreter",
-        os.getenv("OVERPASS_API_URL", "https://overpass-api.de/api/interpreter"),
     ]
     headers = {"User-Agent": "SIH26162-Thermal-Intelligence/1.0"}
 
     data = None
     for url in endpoints:
         try:
-            resp = requests.post(url, data={"data": query}, headers=headers, timeout=10)
+            resp = requests.post(url, data={"data": query}, headers=headers, timeout=5)
             if resp.ok:
                 data = resp.json()
                 break
