@@ -1,3 +1,5 @@
+"""PostgreSQL + PostGIS queries for the thermal_events table."""
+
 from __future__ import annotations
 
 from sqlalchemy import text
@@ -44,11 +46,12 @@ _BASE_COLUMNS = """
 """
 
 
-def get_all_hotspots(
+def get_hotspots(
     min_active_days: int = 1,
     persistent_only: bool = False,
     limit: int = 1500,
 ) -> list[dict]:
+    """Fetch thermal event grid cells with optional active-day and persistence filters."""
     query = text(
         f"""
         SELECT {_BASE_COLUMNS}
@@ -78,7 +81,8 @@ def get_all_hotspots(
         return [dict(row._mapping) for row in result]
 
 
-def get_hotspot_by_id(hotspot_id: str | int) -> dict | None:
+def get_hotspot(hotspot_id: str | int) -> dict | None:
+    """Look up a single hotspot by numeric id, event_id, or grid_id."""
     query = text(
         f"""
         SELECT {_BASE_COLUMNS}
@@ -99,11 +103,12 @@ def get_hotspot_by_id(hotspot_id: str | int) -> dict | None:
         return dict(result) if result else None
 
 
-def get_hotspots_nearby(
+def get_nearby_hotspots(
     latitude: float,
     longitude: float,
     radius_meters: float = 2000,
 ) -> list[dict]:
+    """Return hotspots within radius_meters using PostGIS geography distance."""
     query = text(
         f"""
         SELECT
@@ -142,6 +147,7 @@ def get_hotspots_nearby(
 
 
 def get_hotspot_stats() -> dict:
+    """Return aggregate counts across all stored thermal_events rows."""
     query = text(
         """
         SELECT

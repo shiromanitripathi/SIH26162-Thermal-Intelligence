@@ -1,3 +1,5 @@
+"""Pydantic request and response schemas for the FastAPI backend."""
+
 from datetime import date
 from typing import Any
 
@@ -73,5 +75,18 @@ class ClassificationResponse(BaseModel):
     classification_label: str | None = None
     evidence: list[str]
     explanation_summary: str | None = None
+    model_version: str
+    is_mock: bool
+
+
+class PredictionRequest(BaseModel):
+    event_id: str = Field(min_length=1)
+    features: dict[str, Any]
+
+
+class PredictionResponse(BaseModel):
+    classification: str
+    model_score: float | None
+    evidence: list[str]
     model_version: str
     is_mock: bool

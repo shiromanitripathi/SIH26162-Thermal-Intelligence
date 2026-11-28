@@ -30,7 +30,7 @@ def test_get_hotspots():
     ]
 
     with patch(
-        "src.api.routers.hotspots.get_hotspots",
+        "src.api.main.get_hotspots",
         return_value=mock_hotspots,
     ):
         response = client.get("/api/hotspots")
@@ -46,7 +46,7 @@ def test_get_hotspots():
 
 def test_get_hotspot_not_found():
     with patch(
-        "src.api.routers.hotspots.get_hotspot",
+        "src.api.main.get_hotspot",
         return_value=None,
     ):
         response = client.get("/api/hotspots/does-not-exist")
@@ -67,7 +67,7 @@ def test_get_hotspot_by_grid_id():
     }
 
     with patch(
-        "src.api.routers.hotspots.get_hotspot",
+        "src.api.main.get_hotspot",
         return_value=mock_hotspot,
     ):
         response = client.get(
@@ -80,7 +80,7 @@ def test_get_hotspot_by_grid_id():
 
 def test_nearby_hotspots():
     with patch(
-        "src.api.routers.hotspots.get_nearby_hotspots",
+        "src.api.main.get_nearby_hotspots",
         return_value=[],
     ):
         response = client.get(
@@ -137,7 +137,7 @@ def test_hotspot_stats_exposes_unclassified_cells():
     }
 
     with patch(
-        "src.api.routers.hotspots.get_hotspot_stats",
+        "src.api.main.get_hotspot_stats",
         return_value=mock_stats,
     ):
         response = client.get("/api/hotspots/stats")

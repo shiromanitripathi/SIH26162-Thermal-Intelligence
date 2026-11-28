@@ -2,8 +2,8 @@
 
 from fastapi.testclient import TestClient
 
+from src.api import main as api_main
 from src.api.main import app
-from src.api.routers import prediction as prediction_router
 from src.models.predictor import predictor
 
 
@@ -99,7 +99,7 @@ def test_predictor_failure_returns_clean_500(monkeypatch):
         raise RuntimeError("simulated predictor failure")
 
     monkeypatch.setattr(
-        prediction_router,
+        api_main,
         "predict",
         failing_predict,
     )
