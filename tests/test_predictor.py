@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import numpy as np
 
-from src.models.predictor import (
+from ml.predictor import (
     ThermalSourcePredictor,
     predict,
     predictor,

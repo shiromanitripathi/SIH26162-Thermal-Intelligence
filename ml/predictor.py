@@ -17,8 +17,8 @@ import joblib
 import numpy as np
 import pandas as pd
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-MODELS_DIR = PROJECT_ROOT / "models"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = PROJECT_ROOT / "ml" / "saved"
 MODEL_ARTIFACT_PATH = Path(
     os.getenv(
         "MODEL_ARTIFACT_PATH",

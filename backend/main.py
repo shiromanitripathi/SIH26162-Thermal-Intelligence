@@ -23,21 +23,21 @@ import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.api.queries import (
+from backend.queries import (
     get_hotspot,
     get_hotspot_stats,
     get_hotspots,
     get_nearby_hotspots,
     update_hotspot_osm_context,
 )
-from src.api.schemas import (
+from backend.schemas import (
     ClassificationRequest,
     ClassificationResponse,
     Hotspot,
     PredictionRequest,
     PredictionResponse,
 )
-from src.models.predictor import METADATA_PATH, get_predictor, predict
+from ml.predictor import METADATA_PATH, get_predictor, predict
 
 
 app = FastAPI(

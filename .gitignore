@@ -25,13 +25,12 @@ data/processed/*
 data/external/*
 !data/external/.gitkeep
 
-# Model artifacts (exclude trained models, binaries, and weights except .gitkeep and final runtime artifact)
-models/*
-!models/.gitkeep
-!models/final_model_metadata.json
+# Model artifacts (exclude other weights except ml/saved production artifacts)
+ml/saved/*
+!ml/saved/final_model_metadata.json
 *.pkl
 *.joblib
-!models/final_multiclass_model.joblib
+!ml/saved/final_multiclass_model.joblib
 *.h5
 *.onnx
 *.pt

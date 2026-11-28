@@ -2,9 +2,9 @@
 
 from fastapi.testclient import TestClient
 
-from src.api import main as api_main
-from src.api.main import app
-from src.models.predictor import predictor
+from backend import main as api_main
+from backend.main import app
+from ml.predictor import predictor
 
 
 client = TestClient(app)

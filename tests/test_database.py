@@ -3,7 +3,7 @@ import os
 import pytest
 from sqlalchemy import text
 
-from src.utils.database import engine
+from backend.database import engine
 
 
 RUN_DB_TESTS = os.getenv("RUN_DB_TESTS") == "1"

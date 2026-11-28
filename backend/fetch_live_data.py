@@ -471,7 +471,7 @@ def make_db_records(spatial: pd.DataFrame) -> list[dict]:
 
 def load_database(spatial: pd.DataFrame) -> int:
     sys.path.insert(0, str(PROJECT_ROOT))
-    from src.utils.database import engine
+    from backend.database import engine
 
     upsert = text(
         """
@@ -616,7 +616,7 @@ def load_database(spatial: pd.DataFrame) -> int:
 def verify_api() -> None:
     sys.path.insert(0, str(PROJECT_ROOT))
     from fastapi.testclient import TestClient
-    from src.api.main import app
+    from backend.main import app
 
     client = TestClient(app)
 

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from sqlalchemy import text
 
-from src.utils.database import engine
+from backend.database import engine
 
 
 _BASE_COLUMNS = """

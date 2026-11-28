@@ -5,11 +5,11 @@ Reads the aggregated FIRMS spatial dataset, splits it by 0.10-degree spatial
 blocks (so nearby grid cells do not leak between train and test), benchmarks
 5 classifiers on the exact same 10-feature split, selects XGBoost as the
 production model, and saves:
-  - models/final_multiclass_model.joblib
-  - models/final_model_metadata.json
+  - ml/saved/final_multiclass_model.joblib
+  - ml/saved/final_model_metadata.json
 
 Run from project root:
-    python -m scripts.train_model
+    python -m ml.train_model
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ from xgboost import XGBClassifier
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = PROJECT_ROOT / "data" / "processed" / "firms_spatial_features.csv"
-MODELS_DIR = PROJECT_ROOT / "models"
+MODELS_DIR = PROJECT_ROOT / "ml" / "saved"
 ARTIFACT_PATH = MODELS_DIR / "final_multiclass_model.joblib"
 METADATA_PATH = MODELS_DIR / "final_model_metadata.json"
 

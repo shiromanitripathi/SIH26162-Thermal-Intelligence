@@ -36,7 +36,7 @@ def latest_live_file() -> Path:
     if not files:
         raise FileNotFoundError(
             "Live FIRMS spatial dataset not found. "
-            "Run scripts/fetch_live_data.py first."
+            "Run backend/fetch_live_data.py first."
         )
 
     return files[-1]
@@ -103,7 +103,7 @@ def load_verified_osm(
 def main() -> None:
     load_dotenv(PROJECT_ROOT / ".env")
 
-    from src.utils.database import engine
+    from backend.database import engine
 
     live_path = latest_live_file()
 

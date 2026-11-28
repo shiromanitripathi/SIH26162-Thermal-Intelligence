@@ -31,7 +31,7 @@
       "macro_f1": 0.6799,
       "balanced_accuracy": 0.8803,
       "accuracy": 0.8663,
-      "train_seconds": 12.56,
+      "train_seconds": 10.69,
       "selected": false
     },
     {
@@ -47,7 +47,7 @@
       "macro_f1": 0.8106,
       "balanced_accuracy": 0.9239,
       "accuracy": 0.9082,
-      "train_seconds": 19.84,
+      "train_seconds": 17.02,
       "selected": false
     },
     {
@@ -55,7 +55,7 @@
       "macro_f1": 0.8116,
       "balanced_accuracy": 0.9323,
       "accuracy": 0.9166,
-      "train_seconds": 5.8,
+      "train_seconds": 5.4,
       "selected": false
     },
     {
@@ -63,7 +63,7 @@
       "macro_f1": 0.8204,
       "balanced_accuracy": 0.9269,
       "accuracy": 0.9202,
-      "train_seconds": 38.47,
+      "train_seconds": 31.09,
       "selected": true
     }
   ],
