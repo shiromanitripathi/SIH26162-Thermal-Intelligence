@@ -179,3 +179,38 @@ def get_hotspot_stats() -> dict:
         row = connection.execute(query).mappings().first()
 
     return dict(row) if row else {}
+
+
+def update_hotspot_osm_context(
+    hotspot_id: int | str,
+    osm_data: dict,
+) -> None:
+    """Persist fetched real OSM context for a hotspot in PostgreSQL."""
+    query = text(
+        """
+        UPDATE thermal_events
+        SET
+            osm_context_available = TRUE,
+            osm_feature_count = :osm_feature_count,
+            osm_industrial_count = :osm_industrial_count,
+            osm_power_count = :osm_power_count,
+            osm_manmade_count = :osm_manmade_count,
+            osm_min_distance_m = :osm_min_distance_m
+        WHERE CAST(id AS TEXT) = :hotspot_id
+           OR event_id = :hotspot_id
+           OR grid_id = :hotspot_id;
+        """
+    )
+
+    with engine.begin() as connection:
+        connection.execute(
+            query,
+            {
+                "hotspot_id": str(hotspot_id),
+                "osm_feature_count": osm_data["osm_feature_count"],
+                "osm_industrial_count": osm_data["osm_industrial_count"],
+                "osm_power_count": osm_data["osm_power_count"],
+                "osm_manmade_count": osm_data["osm_manmade_count"],
+                "osm_min_distance_m": osm_data["osm_min_distance_m"],
+            },
+        )

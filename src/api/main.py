@@ -14,8 +14,11 @@ Exposes all REST endpoints in one place:
 
 from __future__ import annotations
 
+import math
+import os
 from typing import Any
 
+import requests
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -24,6 +27,7 @@ from src.api.queries import (
     get_hotspot_stats,
     get_hotspots,
     get_nearby_hotspots,
+    update_hotspot_osm_context,
 )
 from src.api.schemas import (
     ClassificationRequest,
@@ -155,6 +159,77 @@ def classify_thermal_source(request: ClassificationRequest):
         ) from exc
 
 
+def _haversine_m(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """Great-circle distance in meters between two WGS84 coordinates."""
+    r = 6371000.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def fetch_live_osm_context(latitude: float, longitude: float, radius_m: int = 2000) -> dict[str, Any] | None:
+    """Query OpenStreetMap Overpass API on-demand for industrial/power features within radius_m."""
+    query = (
+        f"[out:json][timeout:8];("
+        f'nwr["landuse"="industrial"](around:{radius_m},{latitude},{longitude});'
+        f'nwr["industrial"](around:{radius_m},{latitude},{longitude});'
+        f'nwr["power"](around:{radius_m},{latitude},{longitude});'
+        f'nwr["man_made"](around:{radius_m},{latitude},{longitude});'
+        f'nwr["building"~"^(industrial|warehouse)$"](around:{radius_m},{latitude},{longitude});'
+        f");out center;"
+    )
+    endpoints = [
+        os.getenv("OVERPASS_API_URL", "https://overpass-api.de/api/interpreter"),
+        "https://overpass.kumi.systems/api/interpreter",
+    ]
+
+    data = None
+    for url in endpoints:
+        try:
+            resp = requests.post(url, data={"data": query}, timeout=10)
+            if resp.ok:
+                data = resp.json()
+                break
+        except Exception:
+            continue
+
+    if data is None:
+        return None
+
+    elements = data.get("elements", [])
+    industrial_count = 0
+    power_count = 0
+    manmade_count = 0
+    min_dist: float | None = None
+
+    for el in elements:
+        tags = el.get("tags", {}) or {}
+        if tags.get("landuse") == "industrial" or "industrial" in tags or tags.get("building") in {"industrial", "warehouse"}:
+            industrial_count += 1
+        if "power" in tags:
+            power_count += 1
+        if "man_made" in tags:
+            manmade_count += 1
+
+        center = el.get("center") or el
+        el_lat, el_lon = center.get("lat"), center.get("lon")
+        if el_lat is not None and el_lon is not None:
+            dist = _haversine_m(latitude, longitude, float(el_lat), float(el_lon))
+            if min_dist is None or dist < min_dist:
+                min_dist = round(dist, 2)
+
+    return {
+        "osm_context_available": True,
+        "osm_feature_count": len(elements),
+        "osm_industrial_count": industrial_count,
+        "osm_power_count": power_count,
+        "osm_manmade_count": manmade_count,
+        "osm_min_distance_m": min_dist,
+    }
+
+
 @app.get(
     "/{hotspot_id}/classify",
     include_in_schema=False,
@@ -164,7 +239,7 @@ def classify_thermal_source(request: ClassificationRequest):
     response_model=ClassificationResponse,
 )
 def classify_by_hotspot_id(hotspot_id: str):
-    """Look up a hotspot in PostgreSQL by ID/grid_id and classify it with the ML model."""
+    """Look up a hotspot in PostgreSQL, fetch OSM on demand if missing, and classify it."""
     hotspot = get_hotspot(hotspot_id)
 
     if hotspot is None:
@@ -172,6 +247,19 @@ def classify_by_hotspot_id(hotspot_id: str):
             status_code=404,
             detail="Hotspot not found",
         )
+
+    # Fetch and cache real OSM context on-demand if not yet queried for this cell
+    if hotspot.get("osm_context_available") is not True:
+        lat = hotspot.get("latitude")
+        lon = hotspot.get("longitude")
+        if lat is not None and lon is not None:
+            osm_data = fetch_live_osm_context(float(lat), float(lon))
+            if osm_data is not None:
+                hotspot = {**hotspot, **osm_data}
+                try:
+                    update_hotspot_osm_context(hotspot_id, osm_data)
+                except Exception:
+                    pass
 
     try:
         return classify_hotspot_cell(hotspot)
