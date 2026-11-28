@@ -44,7 +44,7 @@ class ThermalSourcePredictor:
         self.model = None
         self.feature_names: list[str] = []
         self.class_mapping: dict[Any, str] = {}
-        self.model_version = "mock-v0"
+        self.model_version = "unavailable"
         self.metadata: dict[str, Any] = {}
         self._load_artifacts()
 
@@ -100,7 +100,7 @@ class ThermalSourcePredictor:
             self.model = None
             self.feature_names = []
             self.class_mapping = {}
-            self.model_version = "mock-v0"
+            self.model_version = "unavailable"
             self.metadata = {}
 
     @staticmethod
@@ -131,7 +131,7 @@ class ThermalSourcePredictor:
             "classification_label": None,
             "evidence": evidence,
             "explanation_summary": evidence[0],
-            "model_version": "mock-v0",
+            "model_version": "unavailable",
             "is_mock": True,
         }
 

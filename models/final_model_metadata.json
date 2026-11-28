@@ -1,5 +1,5 @@
 {
-  "model_version": "xgboost-leakage-reduced-firms-v1",
+  "model_version": "xgboost-firms-classifier",
   "target": "target_multiclass",
   "feature_names": [
     "observation_count",

@@ -27,7 +27,7 @@ def test_predict_mock_success():
     assert data["classification"] == "MODEL_NOT_AVAILABLE"
     assert data["model_score"] is None
     assert data["is_mock"] is True
-    assert data["model_version"] == "mock-v0"
+    assert data["model_version"] == "unavailable"
     assert isinstance(data["evidence"], list)
 
 

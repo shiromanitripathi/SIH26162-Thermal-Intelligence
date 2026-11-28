@@ -38,7 +38,7 @@ class TestPredictor(unittest.TestCase):
         )
         self.assertIsNone(result["model_score"])
         self.assertTrue(result["is_mock"])
-        self.assertEqual(result["model_version"], "mock-v0")
+        self.assertEqual(result["model_version"], "unavailable")
         self.assertIsInstance(result["evidence"], list)
 
     def test_real_model_loaded(self):
@@ -116,7 +116,7 @@ class TestPredictor(unittest.TestCase):
             local_predictor.model = _FakeModel()
             local_predictor.feature_names = ["feature_a", "feature_b"]
             local_predictor.class_mapping = {1: "candidate"}
-            local_predictor.model_version = "test-v1"
+            local_predictor.model_version = "test-model"
 
             result = local_predictor.predict(
                 {

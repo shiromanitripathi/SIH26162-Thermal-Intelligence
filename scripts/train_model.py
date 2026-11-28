@@ -36,7 +36,7 @@ METADATA_PATH = MODELS_DIR / "final_model_metadata.json"
 RANDOM_STATE = 42
 TEST_SIZE = 0.20
 SPATIAL_BLOCK_SIZE_DEG = 0.10  # ~11 km grid blocks to prevent spatial leakage
-MODEL_VERSION = "xgboost-leakage-reduced-firms-v1"
+MODEL_VERSION = "xgboost-firms-classifier"
 
 # 10 FIRMS thermal/temporal features used at inference time
 FINAL_FEATURES = [
