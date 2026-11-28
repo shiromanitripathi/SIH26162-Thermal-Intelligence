@@ -52,6 +52,9 @@ models/*
 *.swp
 *.swo
 
+# Cache directories
+cache/
+
 # OS Specific Files
 .DS_Store
 Thumbs.db
