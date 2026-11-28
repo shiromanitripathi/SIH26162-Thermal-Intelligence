@@ -14,6 +14,7 @@ import {
 import {
     getHotspot,
     getHotspotClassification,
+    getModelSummary,
 } from "../services/api";
 
 function eventIdentity(event) {
@@ -54,7 +55,22 @@ function Analysis() {
     const [analysisState, setAnalysisState] =
         useState("idle");
     const [prediction, setPrediction] = useState(null);
+    const [modelSummary, setModelSummary] = useState(null);
     const [error, setError] = useState("");
+
+    useEffect(() => {
+        let cancelled = false;
+        getModelSummary()
+            .then((result) => {
+                if (!cancelled) setModelSummary(result);
+            })
+            .catch(() => {
+                if (!cancelled) setModelSummary(null);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, []);
 
     useEffect(() => {
         if (!requestedId) {
@@ -590,6 +606,100 @@ function Analysis() {
                         </p>
                     )}
                 </div>
+            </section>
+
+            <section
+                id="model-benchmark"
+                className="analysis-section nav-section-target"
+            >
+                <div className="section-heading">
+                    <div>
+                        <span className="section-index">04</span>
+                        <div>
+                            <span className="section-label">
+                                MODEL EVALUATION &amp; SELECTION
+                            </span>
+                            <h2>
+                                Trained Models &amp; Benchmark Scores
+                            </h2>
+                        </div>
+                    </div>
+
+                    {modelSummary?.chosen_model && (
+                        <div className="result-available">
+                            <CheckCircle2 size={16} />
+                            CHOSEN: {modelSummary.chosen_model.toUpperCase()}
+                        </div>
+                    )}
+                </div>
+
+                {modelSummary ? (
+                    <>
+                        <div className="ai-result-grid">
+                            <div className="ai-result-card primary">
+                                <span>CHOSEN PRODUCTION MODEL</span>
+                                <strong>{modelSummary.chosen_model || "XGBoost"}</strong>
+                                <small>{modelSummary.selection_reason}</small>
+                            </div>
+                            <div className="ai-result-card">
+                                <span>TEST MACRO F1 / BALANCED ACC</span>
+                                <strong>
+                                    {displayValue(modelSummary.test_macro_f1, 4)} /{" "}
+                                    {displayValue(modelSummary.test_balanced_accuracy, 4)}
+                                </strong>
+                                <small>
+                                    Evaluated on {displayValue(modelSummary.test_rows)} held-out spatial cells
+                                </small>
+                            </div>
+                            <div className="ai-result-card">
+                                <span>TRAINING DATASET &amp; FEATURES</span>
+                                <strong>
+                                    {displayValue(modelSummary.train_rows)} rows •{" "}
+                                    {modelSummary.feature_names?.length ?? 10} features
+                                </strong>
+                                <small>0.10° spatial block split (no leakage)</small>
+                            </div>
+                        </div>
+
+                        <div className="model-comparison-wrap">
+                            <table className="model-comparison-table">
+                                <thead>
+                                    <tr>
+                                        <th>Model</th>
+                                        <th>Macro F1</th>
+                                        <th>Balanced Accuracy</th>
+                                        <th>Accuracy</th>
+                                        <th>Train Time</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {(modelSummary.model_comparison || []).map((row) => (
+                                        <tr
+                                            key={row.name}
+                                            className={row.selected ? "chosen-model-row" : ""}
+                                        >
+                                            <td><strong>{row.name}</strong></td>
+                                            <td>{Number(row.macro_f1).toFixed(4)}</td>
+                                            <td>{Number(row.balanced_accuracy).toFixed(4)}</td>
+                                            <td>{Number(row.accuracy).toFixed(4)}</td>
+                                            <td>{Number(row.train_seconds).toFixed(2)}s</td>
+                                            <td>
+                                                <span className={row.selected ? "chosen-badge" : "bench-badge"}>
+                                                    {row.selected ? "Chosen Model" : "Benchmarked"}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </>
+                ) : (
+                    <div className="evidence-result-box">
+                        <p>Model benchmark metadata is not available.</p>
+                    </div>
+                )}
             </section>
         </div>
     );

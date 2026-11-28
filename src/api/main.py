@@ -14,6 +14,7 @@ Exposes all REST endpoints in one place:
 
 from __future__ import annotations
 
+import json
 import math
 import os
 from typing import Any
@@ -36,7 +37,7 @@ from src.api.schemas import (
     PredictionRequest,
     PredictionResponse,
 )
-from src.models.predictor import get_predictor, predict
+from src.models.predictor import METADATA_PATH, get_predictor, predict
 
 
 app = FastAPI(
@@ -109,6 +110,17 @@ def classify_hotspot_cell(input_params: dict[str, Any]) -> dict[str, Any]:
 def health_check():
     """Simple liveness endpoint used by the frontend status indicator."""
     return {"status": "ok"}
+
+
+@app.get("/api/models/summary")
+def model_summary():
+    """Return trained model metadata and 5-model benchmark comparison scores."""
+    if not METADATA_PATH.exists():
+        raise HTTPException(
+            status_code=404,
+            detail="Model metadata file not found",
+        )
+    return json.loads(METADATA_PATH.read_text(encoding="utf-8"))
 
 
 @app.get("/api/hotspots", response_model=list[Hotspot])

@@ -123,4 +123,8 @@ export function predictHotspot(payload) {
     });
 }
 
+export function getModelSummary() {
+    return apiRequest("/api/models/summary");
+}
+
 export { API_BASE };
